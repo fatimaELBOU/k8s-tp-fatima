@@ -1,0 +1,61 @@
+
+name: ci-api
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/**"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install flask pytest
+
+      - name: Run API tests
+        working-directory: api
+        run: pytest
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          push: true
+          tags: ghcr.io/fatimaelbou/ensah-api:${{ github.sha }}
+
+      - name: Update Helm image tag
+        run: |
+          sudo snap install yq
+          yq -i '.api.image.tag = "${{ github.sha }}"' ensah-app/values-dev.yaml
+
+      - name: Commit and push Helm update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ensah-app/values-dev.yaml
+          git commit -m "Update API image tag to ${{ github.sha }}"
+          git push
