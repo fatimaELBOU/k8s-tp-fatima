@@ -3,9 +3,12 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-RUN pip install flask
+RUN pip install --no-cache-dir flask
 
 COPY app.py .
+
+RUN useradd --create-home appuser
+USER appuser
 
 EXPOSE 5000
 
