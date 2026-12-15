@@ -2,7 +2,7 @@
 api:
   image:
     repository: ghcr.io/fatimaelbou/ensah-api
-    tag: "f3ba13099f3b966b2421e6c9612387e9798452fd"
+    tag: "dd8bd0f751c336a7b54d42d60ab975d3624ff0d3"
   replicas: 1
 frontend:
   image:
