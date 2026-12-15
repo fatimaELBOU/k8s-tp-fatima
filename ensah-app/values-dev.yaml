@@ -2,15 +2,13 @@
 api:
   image:
     repository: ghcr.io/fatimaelbou/ensah-api
-    tag: "1.0"
+    tag: "f3ba13099f3b966b2421e6c9612387e9798452fd"
   replicas: 1
-
 frontend:
   image:
     repository: nginx
     tag: "latest"
   replicas: 1
-
 postgres:
   image:
     repository: postgres
